@@ -245,7 +245,7 @@
       "q_7": "Was ist der Unterschied zu einer Enthaarungscreme?",
       "a_7": "Das Wirkprinzip ist ähnlich, die Anwendung nicht: Du sprühst statt zu verteilen, brauchst keinen Spatel, und Aloe Vera plus Allantoin pflegen die Haut während der Einwirkzeit.",
       "q_8": "Kann ich MyHaut zurückgeben?",
-      "a_8": "Ja – ungeöffnete Flaschen in unbeschädigter Originalverpackung kannst du innerhalb von 30 Tagen nach Erhalt zurückschicken, wir erstatten dir den Kaufpreis dieser Flaschen. Geöffnete Flaschen nehmen wir aus Hygienegründen nicht zurück. Unser Tipp: Starte mit einer Flasche und dem Verträglichkeitstest. Dein gesetzliches 14-tägiges Widerrufsrecht gilt unabhängig davon."
+      "a_8": "Ja – ungeöffnete Flaschen in unbeschädigter Originalverpackung kannst du innerhalb von 30 Tagen nach Erhalt zurückschicken, wir erstatten dir den Kaufpreis dieser Flaschen. Geöffnete Flaschen nehmen wir aus Hygienegründen nicht zurück. Unser Tipp: Starte mit einer Flasche und dem Verträglichkeitstest. Dein gesetzliches 14-tägiges Widerrufsrecht gilt unabhängig davon. Bei Mängeln gilt immer die gesetzliche Gewährleistung – auch für geöffnete Flaschen."
     },
     "cta": {
       "heading": "Acht Minuten bis\nzur nächsten Dusche.",
@@ -325,7 +325,7 @@
       "heading": "Was du von uns\nerwarten kannst.",
       "body": "Klare Regeln statt Kleingedrucktem.",
       "item_1_title": "30 Tage Rückgabe für ungeöffnete Flaschen",
-      "item_1_body": "Ungeöffnete Flaschen in unbeschädigter Originalverpackung kannst du innerhalb von 30 Tagen nach Erhalt zurückschicken. Wir erstatten dir den Kaufpreis dieser Flaschen. Geöffnete Flaschen nehmen wir aus Hygienegründen nicht zurück. Dein gesetzliches Widerrufsrecht von 14 Tagen bleibt davon unberührt.",
+      "item_1_body": "Ungeöffnete Flaschen in unbeschädigter Originalverpackung kannst du innerhalb von 30 Tagen nach Erhalt zurückschicken. Wir erstatten dir den Kaufpreis dieser Flaschen. Geöffnete Flaschen nehmen wir aus Hygienegründen nicht zurück. Dein gesetzliches Widerrufsrecht von 14 Tagen bleibt davon unberührt. Bei Mängeln gilt immer die gesetzliche Gewährleistung – auch für geöffnete Flaschen.",
       "item_1_link": "Rückgabebedingungen",
       "item_2_title": "Versand aus Deutschland",
       "item_2_body": "Wir verschicken mit DHL, Lieferzeit 2–5 Werktage. Die Sendungsnummer bekommst du per E-Mail.",
@@ -356,7 +356,7 @@
       "description": "Das MyHaut Spray löst das Haar direkt an der Hautoberfläche: aufsprühen, 8 Minuten warten, mit einem feuchten Tuch abwischen, abspülen. Kein Ziehen wie beim Waxing, keine Stoppeln wie nach dem Rasieren, kein Termin. Aloe Vera und Allantoin pflegen die Haut schon während der Einwirkzeit, und das Haar wächst weich nach. Für Beine, Arme, Achseln, Brust und Rücken.",
       "acc_1_title": "Anwendung",
       "acc_2_title": "Versand & Rückgabe",
-      "acc_2_body_html": "<p>Wir verschicken aus Deutschland mit DHL, in der Regel am nächsten Werktag. Lieferzeit 2–5 Werktage, Sendungsnummer per E-Mail. Der Versand ist für jede Bestellung kostenlos.</p><p>Ungeöffnete Flaschen in unbeschädigter Originalverpackung kannst du innerhalb von 30 Tagen nach Erhalt zurückschicken – wir erstatten den Kaufpreis dieser Flaschen. Geöffnete Flaschen nehmen wir aus Hygienegründen nicht zurück. Dein gesetzliches Widerrufsrecht von 14 Tagen bleibt unberührt.</p>",
+      "acc_2_body_html": "<p>Wir verschicken aus Deutschland mit DHL, in der Regel am nächsten Werktag. Lieferzeit 2–5 Werktage, Sendungsnummer per E-Mail. Der Versand ist für jede Bestellung kostenlos.</p><p>Ungeöffnete Flaschen in unbeschädigter Originalverpackung kannst du innerhalb von 30 Tagen nach Erhalt zurückschicken – wir erstatten den Kaufpreis dieser Flaschen. Geöffnete Flaschen nehmen wir aus Hygienegründen nicht zurück. Dein gesetzliches Widerrufsrecht von 14 Tagen bleibt unberührt.</p><p>Ist ein Produkt mangelhaft oder beschädigt, gilt die gesetzliche Gewährleistung (Mängelhaftung) – unabhängig davon, ob die Flasche geöffnet ist. Schreib uns einfach an support@my-haut.com.</p>",
       "gallery_label": "Produktbilder",
       "thumb_label": "Bild {{ index }} anzeigen",
       "zoom_open": "Bild vergrößern",

@@ -246,7 +246,7 @@
       "q_7": "How is it different from a hair removal cream?",
       "a_7": "The principle is similar, the application is not: you spray instead of spreading, need no spatula, and aloe vera plus allantoin care for the skin while it works.",
       "q_8": "Can I return MyHaut?",
-      "a_8": "Yes – unopened bottles in undamaged original packaging can be returned within 30 days of delivery, and we refund the price of those bottles. Opened bottles cannot be returned for hygiene reasons. Our tip: start with one bottle and the patch test. Your statutory 14-day right of withdrawal applies regardless."
+      "a_8": "Yes – unopened bottles in undamaged original packaging can be returned within 30 days of delivery, and we refund the price of those bottles. Opened bottles cannot be returned for hygiene reasons. Our tip: start with one bottle and the patch test. Your statutory 14-day right of withdrawal applies regardless. If a product is defective, the statutory warranty (gesetzliche Gewährleistung) always applies – opened bottles included."
     },
     "cta": {
       "heading": "Eight minutes until\nyour next shower.",
@@ -326,7 +326,7 @@
       "heading": "What you can\nexpect from us.",
       "body": "Clear rules instead of small print.",
       "item_1_title": "30-day returns on unopened bottles",
-      "item_1_body": "Unopened bottles in undamaged original packaging can be returned within 30 days of delivery, and we refund the price of those bottles. Opened bottles cannot be returned for hygiene reasons. Your statutory 14-day right of withdrawal is unaffected.",
+      "item_1_body": "Unopened bottles in undamaged original packaging can be returned within 30 days of delivery, and we refund the price of those bottles. Opened bottles cannot be returned for hygiene reasons. Your statutory 14-day right of withdrawal is unaffected. If a product is defective, the statutory warranty (gesetzliche Gewährleistung) always applies – opened bottles included.",
       "item_1_link": "Return conditions",
       "item_2_title": "Shipped from Germany",
       "item_2_body": "We ship with DHL, delivery in 2–5 working days. You receive the tracking number by email.",
@@ -357,7 +357,7 @@
       "description": "The MyHaut spray dissolves hair right at the skin surface: spray on, wait 8 minutes, wipe off with a damp cloth, rinse. No pulling like waxing, no stubble like after shaving, no appointment. Aloe vera and allantoin care for the skin while it works, and hair grows back soft. For legs, arms, underarms, chest and back.",
       "acc_1_title": "How to use",
       "acc_2_title": "Shipping & returns",
-      "acc_2_body_html": "<p>We ship from Germany with DHL, usually the next working day. Delivery 2–5 working days, tracking number by email. Shipping is free on every order.</p><p>Unopened bottles in undamaged original packaging can be returned within 30 days of delivery – we refund the price of those bottles. Opened bottles cannot be returned for hygiene reasons. Your statutory 14-day right of withdrawal is unaffected.</p>",
+      "acc_2_body_html": "<p>We ship from Germany with DHL, usually the next working day. Delivery 2–5 working days, tracking number by email. Shipping is free on every order.</p><p>Unopened bottles in undamaged original packaging can be returned within 30 days of delivery – we refund the price of those bottles. Opened bottles cannot be returned for hygiene reasons. Your statutory 14-day right of withdrawal is unaffected.</p><p>If a product is defective or damaged, the statutory warranty (gesetzliche Gewährleistung) applies – whether or not the bottle has been opened. Just write to support@my-haut.com.</p>",
       "gallery_label": "Product images",
       "thumb_label": "Show image {{ index }}",
       "zoom_open": "Enlarge image",
