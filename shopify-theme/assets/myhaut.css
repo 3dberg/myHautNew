@@ -1209,6 +1209,24 @@ body.mh-has-sticky-atc { padding-bottom: 78px; }
 }
 .mh-footer__term-link:hover { color: #fff; }
 
+/* EU harmonised notice on the legal guarantee — shown as published, only scaled */
+.mh-footer__eu-notice {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-bottom: 30px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--mh-dark-line);
+}
+.mh-footer__eu-notice-img { display: block; width: 100%; max-width: 360px; }
+.mh-footer__eu-notice-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 4px;
+}
+
 /* =========================================================================
    Cart drawer
    ========================================================================= */
@@ -1401,6 +1419,8 @@ body.mh-has-sticky-atc { padding-bottom: 78px; }
   .mh-bundles__grid { grid-template-columns: repeat(2, 1fr); }
   .mh-footer__grid { grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
   .mh-footer__terms { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .mh-footer__eu-notice { grid-template-columns: 280px 1fr; gap: 32px; align-items: start; }
+  .mh-footer__eu-notice-text { max-width: 520px; }
   .mh-grid-products { grid-template-columns: repeat(4, 1fr); }
   .mh-product { grid-template-columns: 1fr 1fr; gap: 48px; }
 }

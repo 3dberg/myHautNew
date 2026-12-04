@@ -72,6 +72,33 @@
       </div>
     {%- endif -%}
 
+    {%- if section.settings.show_eu_notice -%}
+      {%- comment -%}
+        EU harmonised notice on the legal guarantee (Implementing Regulation
+        (EU) 2025/1960), shown unmodified. Official files:
+        europa.eu/youreurope → "EU legal guarantee notice and GARAN label".
+        Do NOT swap in the GARAN label: that is only for producers who give a
+        free commercial durability guarantee of more than two years.
+      {%- endcomment -%}
+      {%- liquid
+        assign eu_notice_file = 'eu-gewaehrleistung-de.jpg'
+        if request.locale.iso_code == 'en'
+          assign eu_notice_file = 'eu-gewaehrleistung-en.jpg'
+        endif
+        assign eu_notice_url = eu_notice_file | asset_url
+      -%}
+      <div class="mh-footer__eu-notice">
+        <a class="mh-footer__eu-notice-img" href="{{ eu_notice_url }}" target="_blank" rel="noopener">
+          <img src="{{ eu_notice_url }}" alt="{{ 'sections.footer.eu_notice_alt' | t }}" width="880" height="1199" loading="lazy">
+        </a>
+        <div class="mh-footer__eu-notice-text">
+          <span class="mh-footer__term-title">{{ 'sections.footer.eu_notice_title' | t }}</span>
+          <p class="mh-footer__term-body">{{ 'sections.footer.eu_notice_body' | t }}</p>
+          <a class="mh-footer__term-link" href="{{ eu_notice_url }}" target="_blank" rel="noopener">{{ 'sections.footer.eu_notice_open' | t }}</a>
+        </div>
+      </div>
+    {%- endif -%}
+
     <div class="mh-footer__grid">
       <div>
         <div class="mh-footer__brand">
@@ -133,6 +160,13 @@
       "label": "Show return, shipping and contact terms at the top of the footer",
       "default": true,
       "info": "The three texts come from the built-in translation (sections.guarantee). Links go to the pages picked under Theme settings → Versand, Preise & Rückgabe."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eu_notice",
+      "label": "Show the EU notice on the legal guarantee (gesetzliche Gewährleistung)",
+      "default": true,
+      "info": "Official EU harmonised notice, required for sellers in the EU. Keep it switched on."
     },
     { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true },
     {

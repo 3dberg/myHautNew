@@ -259,7 +259,11 @@
       "column_1_title": "Produkt",
       "column_2_title": "Hilfe",
       "column_3_title": "Rechtliches",
-      "copyright": "Alle Rechte vorbehalten."
+      "copyright": "Alle Rechte vorbehalten.",
+      "eu_notice_title": "Gesetzliche Gewährleistung",
+      "eu_notice_body": "Für alle Produkte von MyHaut gilt die gesetzliche Gewährleistung von zwei Jahren. Ist ein Produkt mangelhaft, bessern wir kostenlos nach, liefern Ersatz oder erstatten den Kaufpreis – auch bei geöffneten Flaschen. Melde dich dafür unter support@my-haut.com.",
+      "eu_notice_open": "EU-Hinweis in voller Größe ansehen",
+      "eu_notice_alt": "EU-Hinweis: Gesetzliche Gewährleistung – mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden"
     },
     "proof_strip": {
       "eyebrow": "Aus dem Anwendertest",

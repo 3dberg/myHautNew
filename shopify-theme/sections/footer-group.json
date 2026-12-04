@@ -39,6 +39,7 @@
       "settings": {
         "tagline": "",
         "show_terms": true,
+        "show_eu_notice": true,
         "show_payment_icons": true,
         "show_social": true,
         "logo": "shopify://shop_images/Logo_MyHaut_new.png",

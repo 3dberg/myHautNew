@@ -260,7 +260,11 @@
       "column_1_title": "Product",
       "column_2_title": "Help",
       "column_3_title": "Legal",
-      "copyright": "All rights reserved."
+      "copyright": "All rights reserved.",
+      "eu_notice_title": "Legal guarantee",
+      "eu_notice_body": "All MyHaut products come with the two-year statutory legal guarantee. If a product is defective, we repair, replace or refund it free of charge – opened bottles included. Just write to support@my-haut.com.",
+      "eu_notice_open": "View the EU notice in full size",
+      "eu_notice_alt": "EU notice: Legal guarantee – at least two years of legal guarantee of conformity for goods sold in the European Union"
     },
     "proof_strip": {
       "eyebrow": "From our user test",
