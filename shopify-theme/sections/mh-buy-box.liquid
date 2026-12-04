@@ -1,0 +1,666 @@
+{%- comment -%}
+  Product page top: media gallery on the left, buy box on the right.
+
+  The buy box is the whole decision in one column — title, price, three
+  benefit chips, the set selector, delivery / return bullets, the button, a
+  trust list, the short description and two accordions. Selecting a set
+  updates every price node on the page (myhaut.js) and swaps the gallery to
+  that variant's photo.
+{%- endcomment -%}
+
+{%- liquid
+  assign mh_product = section.settings.product | default: product | default: collections.all.products.first
+
+  comment
+    Preselected set: a variant id in the URL wins, then the section setting
+    default_position, then the first available variant.
+  endcomment
+  assign current_variant = mh_product.selected_variant
+  if current_variant == nil or current_variant == blank
+    assign default_position = section.settings.default_position | default: 0 | plus: 0
+    if default_position > 0
+      assign default_index = default_position | minus: 1
+      assign preset_variant = mh_product.variants[default_index]
+      if preset_variant != blank and preset_variant.available
+        assign current_variant = preset_variant
+      endif
+    endif
+  endif
+  if current_variant == nil or current_variant == blank
+    assign current_variant = mh_product.selected_or_first_available_variant
+  endif
+
+  assign fallback_subtitle = 'sections.buybox.subtitle' | t
+  assign fallback_description = 'sections.buybox.description' | t
+  assign fallback_chip_1 = 'sections.buybox.chip_1' | t
+  assign fallback_chip_2 = 'sections.buybox.chip_2' | t
+  assign fallback_chip_3 = 'sections.buybox.chip_3' | t
+  assign fallback_bullet_1 = 'sections.buybox.bullet_1' | t
+  assign fallback_bullet_2 = 'sections.buybox.bullet_2' | t
+
+  assign title = section.settings.title | default: mh_product.title
+  assign subtitle = section.settings.subtitle | default: fallback_subtitle
+  assign chip_1 = section.settings.chip_1 | default: fallback_chip_1
+  assign chip_2 = section.settings.chip_2 | default: fallback_chip_2
+  assign chip_3 = section.settings.chip_3 | default: fallback_chip_3
+  assign bullet_1 = section.settings.bullet_1 | default: fallback_bullet_1
+  assign bullet_2 = section.settings.bullet_2 | default: fallback_bullet_2
+
+  assign description = section.settings.description
+  if description == blank and section.settings.use_product_description
+    assign description = mh_product.description
+  endif
+  if description == blank
+    assign description = fallback_description
+  endif
+
+  assign hide_discounts = true
+  if settings.show_compare_prices
+    assign hide_discounts = false
+  endif
+  assign lock_unavailable = true
+  if settings.preorder_mode
+    assign lock_unavailable = false
+  endif
+
+  assign free_threshold = settings.free_shipping_threshold | default: 0 | plus: 0
+  assign free_cents = free_threshold | times: 100
+  assign free_amount = ''
+  if free_threshold > 0
+    assign free_amount = free_cents | money_without_trailing_zeros
+  endif
+  assign volume = settings.bottle_volume_ml | default: 100 | plus: 0
+  if volume < 1
+    assign volume = 100
+  endif
+
+  assign single_index = section.settings.single_position | default: 1 | minus: 1
+  assign single_cents = mh_product.variants[single_index].price | default: 0
+  assign featured_position = section.settings.featured_position | default: 2
+  assign best_position = mh_product.variants.size
+-%}
+
+{%- if mh_product != blank -%}
+  <div class="mh-buybox" id="mh-buy">
+    {% render 'mh-product-data', mh_product: mh_product, mh_default_position: section.settings.default_position, mh_bottles: section.settings.base_price_bottles, mh_extras: section.settings.base_price_extras %}
+    <div class="mh-container">
+      <div class="mh-buybox__grid">
+
+        {%- comment -%} ---------------------------------------- gallery {%- endcomment -%}
+        {%- liquid
+          assign lightbox_on = section.settings.enable_lightbox
+          assign hover_zoom_on = section.settings.enable_hover_zoom
+          assign hover_zoom_level = section.settings.hover_zoom_level | default: 2
+        -%}
+        <div
+          class="mh-gallery"
+          data-mh-gallery
+          {% if lightbox_on %}data-mh-lightbox-enabled{% endif %}
+          aria-label="{{ 'sections.buybox.gallery_label' | t }}">
+          <div
+            class="mh-gallery__main{% if hover_zoom_on %} mh-gallery__main--zoom{% endif %}{% if lightbox_on %} mh-gallery__main--lightbox{% endif %}"
+            {% if hover_zoom_on %}data-mh-hover-zoom="{{ hover_zoom_level }}"{% endif %}>
+            {%- for media in mh_product.media -%}
+              {%- liquid
+                assign is_active = false
+                if current_variant.featured_media != blank
+                  if media.id == current_variant.featured_media.id
+                    assign is_active = true
+                  endif
+                elsif forloop.first
+                  assign is_active = true
+                endif
+              -%}
+              {%- liquid
+                assign is_image = true
+                if media.media_type == 'video' or media.media_type == 'external_video' or media.media_type == 'model'
+                  assign is_image = false
+                endif
+                assign zoom_alt = media.alt | default: title
+              -%}
+              <div
+                class="mh-gallery__slide{% if is_active %} is-active{% endif %}"
+                data-mh-gallery-slide="{{ media.id }}"
+                {% if is_image %}
+                  data-mh-zoom-src="{{ media.preview_image | image_url: width: 2400 }}"
+                  data-mh-zoom-alt="{{ zoom_alt | escape }}"
+                  data-mh-zoom-width="{{ media.preview_image.width }}"
+                  data-mh-zoom-height="{{ media.preview_image.height }}"
+                {% endif %}>
+                {%- case media.media_type -%}
+                  {%- when 'video' -%}
+                    {{ media | video_tag: image_size: '1200x', controls: true, muted: true, playsinline: true, preload: 'metadata' }}
+                  {%- when 'external_video' -%}
+                    {{ media | external_video_tag }}
+                  {%- else -%}
+                    {{ media | image_url: width: 1400 | image_tag: loading: 'eager', sizes: '(min-width: 1000px) 560px, 100vw', widths: '400, 600, 800, 1000, 1400, 2000', alt: zoom_alt }}
+                    {%- if lightbox_on -%}
+                      <button type="button" class="mh-gallery__enlarge" data-mh-lightbox-open aria-label="{{ 'sections.buybox.zoom_open' | t }}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>
+                      </button>
+                    {%- endif -%}
+                {%- endcase -%}
+              </div>
+            {%- endfor -%}
+            {%- if mh_product.media.size == 0 -%}
+              {% render 'mh-media', mh_image: mh_product.featured_image, mh_fallback: 'mh-demo-product.png', mh_alt: title, mh_ratio: '1 / 1' %}
+            {%- endif -%}
+          </div>
+          {%- if mh_product.media.size > 1 -%}
+            <div class="mh-gallery__thumbs" role="list">
+              {%- for media in mh_product.media -%}
+                {%- liquid
+                  assign is_active = false
+                  if current_variant.featured_media != blank
+                    if media.id == current_variant.featured_media.id
+                      assign is_active = true
+                    endif
+                  elsif forloop.first
+                    assign is_active = true
+                  endif
+                -%}
+                <button
+                  type="button"
+                  class="mh-gallery__thumb{% if is_active %} is-active{% endif %}{% if media.media_type == 'video' or media.media_type == 'external_video' %} mh-gallery__thumb--video{% endif %}"
+                  data-mh-gallery-thumb="{{ media.id }}"
+                  aria-label="{{ 'sections.buybox.thumb_label' | t: index: forloop.index }}"
+                  aria-pressed="{% if is_active %}true{% else %}false{% endif %}">
+                  {{ media.preview_image | image_url: width: 160, height: 160, crop: 'center' | image_tag: loading: 'lazy', widths: '80, 160', alt: '' }}
+                </button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- comment -%}
+            Full-screen viewer. One <dialog> per gallery; myhaut.js fills the
+            image from the slide's data-mh-zoom-* attributes, so only the image
+            the shopper opens is ever downloaded at full size.
+          {%- endcomment -%}
+          {%- if lightbox_on and mh_product.media.size > 0 -%}
+            <dialog class="mh-lightbox" data-mh-lightbox aria-label="{{ 'sections.buybox.lightbox_label' | t }}">
+              <div class="mh-lightbox__stage" data-mh-lightbox-stage>
+                <img class="mh-lightbox__img" data-mh-lightbox-img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1" height="1" draggable="false">
+              </div>
+              <div class="mh-lightbox__bar">
+                <span class="mh-lightbox__count" data-mh-lightbox-count aria-live="polite"></span>
+                <button type="button" class="mh-lightbox__btn" data-mh-lightbox-zoom aria-pressed="false" aria-label="{{ 'sections.buybox.lightbox_zoom' | t }}">
+                  <svg class="mh-lightbox__icon-in" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>
+                  <svg class="mh-lightbox__icon-out" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6"/></svg>
+                </button>
+                <button type="button" class="mh-lightbox__btn" data-mh-lightbox-close aria-label="{{ 'sections.buybox.lightbox_close' | t }}">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </div>
+              <button type="button" class="mh-lightbox__nav mh-lightbox__nav--prev" data-mh-lightbox-step="-1" aria-label="{{ 'sections.buybox.lightbox_prev' | t }}">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <button type="button" class="mh-lightbox__nav mh-lightbox__nav--next" data-mh-lightbox-step="1" aria-label="{{ 'sections.buybox.lightbox_next' | t }}">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </dialog>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} ---------------------------------------- buy box {%- endcomment -%}
+        <div class="mh-buybox__panel">
+          {%- comment -%}
+            Rating row above the title. With no app block added the theme
+            renders the Loox star rating itself; an app block replaces it.
+          {%- endcomment -%}
+          {%- if section.blocks.size > 0 -%}
+            <div class="mh-buybox__rating">
+              {%- for block in section.blocks -%}
+                {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- elsif section.settings.show_rating -%}
+            {% render 'mh-loox-rating',
+              mh_product: mh_product,
+              mh_class: 'mh-buybox__rating',
+              mh_note: section.settings.rating_note,
+              mh_target: section.settings.rating_target
+            %}
+          {%- endif -%}
+
+          <h1 class="mh-buybox__title">{{ title }}</h1>
+          {%- if subtitle != blank -%}<p class="mh-buybox__subtitle">{{ subtitle }}</p>{%- endif -%}
+
+          {% render 'mh-price', mh_variant: current_variant, mh_class: 'mh-buybox__price', mh_show_base: false, mh_show_tax: false %}
+          {% render 'mh-free-shipping', mh_class: 'mh-buybox__ship' %}
+          <div class="mh-buybox__legal">
+            {%- unless section.settings.hide_base_price -%}
+              {% render 'mh-base-price', mh_variant: current_variant, mh_bottles: section.settings.base_price_bottles, mh_extras: section.settings.base_price_extras, mh_dynamic: true %}
+            {%- endunless -%}
+            {% render 'mh-tax-note', mh_hide_shipping: true %}
+          </div>
+
+          <div class="mh-buybox__chips">
+            {%- if chip_1 != blank -%}<span>{{ chip_1 }}</span>{%- endif -%}
+            {%- if chip_2 != blank -%}<span>{{ chip_2 }}</span>{%- endif -%}
+            {%- if chip_3 != blank -%}<span>{{ chip_3 }}</span>{%- endif -%}
+          </div>
+
+          {%- form 'product', mh_product, class: 'mh-buybox__form', data-mh-form: 'true' -%}
+            <input type="hidden" name="id" value="{{ current_variant.id }}" data-mh-form-variant>
+            <input type="hidden" name="quantity" value="1">
+
+            {%- if mh_product.variants.size > 1 -%}
+              <div class="mh-tiers" role="group" aria-label="{{ 'sections.buybox.selector_label' | t }}">
+                <span class="mh-tiers__label">{{ 'sections.buybox.selector_label' | t }}</span>
+                {%- for variant in mh_product.variants -%}
+                  {%- liquid
+                    capture bottles
+                      render 'mh-bottles', mh_variant: variant
+                    endcapture
+                    assign bottles = bottles | plus: 0
+                    assign unit_cents = variant.price | divided_by: bottles
+                    assign unit_price = unit_cents | money
+                    assign saving_cents = single_cents | times: bottles | minus: variant.price
+                    assign saving = ''
+                    if bottles > 1 and saving_cents > 0
+                      assign saving = saving_cents | money
+                    endif
+                    assign discount_percent = 0
+                    if variant.compare_at_price > variant.price and hide_discounts == false
+                      assign price_difference = variant.compare_at_price | minus: variant.price
+                      assign rounding = variant.compare_at_price | divided_by: 2
+                      assign discount_percent = price_difference | times: 100 | plus: rounding | divided_by: variant.compare_at_price
+                    endif
+                    assign free_shipping = false
+                    if free_cents > 0 and variant.price >= free_cents
+                      assign free_shipping = true
+                    endif
+                    assign tier_image = variant.featured_media.preview_image | default: mh_product.featured_image
+                    assign badge = ''
+                    if forloop.index == featured_position
+                      assign badge = 'sections.bundles.badge_bestseller' | t
+                    elsif forloop.index == best_position and bottles > 1
+                      assign badge = 'sections.buybox.badge_best_price' | t
+                    endif
+                  -%}
+                  <button
+                    type="button"
+                    class="mh-tier{% if variant.id == current_variant.id %} is-active{% endif %}"
+                    data-mh-select="{{ variant.id }}"
+                    data-mh-select-action="select"
+                    aria-pressed="{% if variant.id == current_variant.id %}true{% else %}false{% endif %}"
+                    {% if lock_unavailable and variant.available == false %}disabled{% endif %}>
+                    <span class="mh-tier__thumb">
+                      {%- if tier_image != blank -%}
+                        {{ tier_image | image_url: width: 120, height: 120, crop: 'center' | image_tag: loading: 'lazy', widths: '60, 120', alt: '' }}
+                      {%- endif -%}
+                    </span>
+                    <span class="mh-tier__main">
+                      <span class="mh-tier__title">
+                        {{- variant.title -}}
+                        {%- if badge != blank %} <span class="mh-tier__badge">{{ badge }}</span>{% endif -%}
+                      </span>
+                      <span class="mh-tier__meta">
+                        {{- 'sections.bundles.bottles_volume' | t: count: bottles, volume: volume -}}
+                        {%- if saving != blank %} · {{ 'sections.bundles.saving' | t: amount: saving }}{% endif -%}
+                        {%- if free_shipping %} · <span class="mh-tier__ship">{{ 'sections.bundles.free_shipping_badge' | t }}</span>{% endif -%}
+                      </span>
+                    </span>
+                    <span class="mh-tier__price">
+                      <span class="mh-tier__price-current">{{ variant.price | money }}</span>
+                      {%- if discount_percent > 0 -%}
+                        <s class="mh-tier__price-compare">{{ variant.compare_at_price | money }}</s>
+                        <span class="mh-tier__off">{{ 'products.product.save_percent' | t: percent: discount_percent }}</span>
+                      {%- endif -%}
+                      {%- if bottles > 1 -%}
+                        <span class="mh-tier__unit">{{ 'sections.buybox.per_bottle' | t: price: unit_price }}</span>
+                      {%- endif -%}
+                    </span>
+                  </button>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            {%- comment -%}
+              Gift option next to the button. One checkbox, two meanings:
+              - on the "swap" variant (the 3-bottle set) the order becomes the
+                gift set instead (same 3 sprays, plus basket and ornaments);
+              - on every other variant the gift set is added on top, for
+                someone else.
+              The recipient's name goes on the gift set's cart line as a
+              visible property. myhaut.js reads all of this when any add-to-cart
+              button on the page is pressed (buy box, sticky bar, bundles).
+            {%- endcomment -%}
+            {%- liquid
+              assign gift_option = nil
+              if section.settings.enable_gift_option and settings.preorder_mode == false
+                for item in section.settings.gift_product limit: 1
+                  assign gift_option = item
+                endfor
+              endif
+              if gift_option != blank
+                if gift_option.id == mh_product.id or gift_option.available == false
+                  assign gift_option = nil
+                endif
+              endif
+            -%}
+            {%- if gift_option != blank -%}
+              {%- liquid
+                assign gift_variant = gift_option.selected_or_first_available_variant
+                assign swap_variant = nil
+                assign swap_position = section.settings.gift_swap_position | default: 0 | plus: 0
+                if swap_position > 0
+                  assign swap_index = swap_position | minus: 1
+                  assign swap_variant = mh_product.variants[swap_index]
+                endif
+                assign gift_price = gift_variant.price | money
+                assign swap_diff = ''
+                if swap_variant != blank and gift_variant.price > swap_variant.price
+                  assign swap_diff = gift_variant.price | minus: swap_variant.price | money
+                endif
+                assign gift_mode = 'add'
+                if swap_variant != blank and swap_variant.id == current_variant.id
+                  assign gift_mode = 'swap'
+                endif
+
+                assign t_swap_title = 'sections.buybox.giftopt_swap_title' | t
+                assign t_swap_text = 'sections.buybox.giftopt_swap_text' | t: diff: swap_diff
+                assign t_add_title = 'sections.buybox.giftopt_add_title' | t
+                assign t_add_text = 'sections.buybox.giftopt_add_text' | t: price: gift_price
+                assign swap_title = t_swap_title
+                assign swap_text = t_swap_text
+                assign add_title = t_add_title
+                assign add_text = t_add_text
+                assign name_label = 'sections.buybox.giftopt_name_label' | t
+                assign name_placeholder = 'sections.buybox.giftopt_name_placeholder' | t
+                assign property_name = 'sections.buybox.giftopt_property' | t
+              -%}
+              <div
+                class="mh-giftopt"
+                data-mh-gift-option
+                data-mh-gift-mode="{{ gift_mode }}"
+                data-mh-gift-variant="{{ gift_variant.id }}"
+                data-mh-gift-swap="{% if swap_variant != blank %}{{ swap_variant.id }}{% endif %}"
+                data-mh-gift-property="{{ property_name | escape }}">
+                <label class="mh-giftopt__check">
+                  <input type="checkbox" class="mh-giftopt__input" data-mh-gift-toggle>
+                  <span class="mh-giftopt__box" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                  </span>
+                  <span class="mh-giftopt__copy">
+                    <span class="mh-giftopt__mode mh-giftopt__mode--swap">
+                      <span class="mh-giftopt__title">{{ swap_title }}</span>
+                      <span class="mh-giftopt__text">{{ swap_text }}</span>
+                    </span>
+                    <span class="mh-giftopt__mode mh-giftopt__mode--add">
+                      <span class="mh-giftopt__title">{{ add_title }}</span>
+                      <span class="mh-giftopt__text">{{ add_text }}</span>
+                    </span>
+                  </span>
+                  {%- if gift_option.featured_image != blank -%}
+                    <span class="mh-giftopt__thumb">
+                      {{ gift_option.featured_image | image_url: width: 120, height: 120, crop: 'center' | image_tag: loading: 'lazy', widths: '60, 120', alt: '' }}
+                    </span>
+                  {%- endif -%}
+                </label>
+                <div class="mh-giftopt__name" data-mh-gift-name-wrap hidden>
+                  <label class="mh-giftopt__name-label" for="MhGiftName-{{ section.id }}">{{ name_label }}</label>
+                  <input
+                    type="text"
+                    id="MhGiftName-{{ section.id }}"
+                    class="mh-giftopt__name-input"
+                    data-mh-gift-name
+                    maxlength="60"
+                    autocomplete="off"
+                    placeholder="{{ name_placeholder | escape }}">
+                </div>
+              </div>
+            {%- endif -%}
+
+            <ul class="mh-buybox__bullets">
+              {%- if bullet_1 != blank -%}<li>{{ bullet_1 }}</li>{%- endif -%}
+              {%- if bullet_2 != blank -%}<li>{{ bullet_2 }}</li>{%- endif -%}
+            </ul>
+
+            {% render 'mh-buy-actions',
+              mh_variant: current_variant,
+              mh_label: section.settings.buy_label,
+              mh_modifier: 'mh-btn--primary mh-btn--block',
+              mh_submit: true,
+              mh_context: 'buybox'
+            %}
+          {%- endform -%}
+
+          {%- comment -%}
+            Cross-link to a gift set. Hidden on the gift product's own page.
+          {%- endcomment -%}
+          {%- liquid
+            # product_list settings do not support .first, so take the one entry with a loop
+            assign gift = nil
+            for item in section.settings.gift_product limit: 1
+              assign gift = item
+            endfor
+          -%}
+          {%- if gift != blank and gift.id != mh_product.id -%}
+            {%- liquid
+              assign fallback_gift_heading = 'sections.buybox.gift_heading' | t
+              assign gift_heading = section.settings.gift_heading | default: fallback_gift_heading
+              assign gift_text = section.settings.gift_text | default: gift.title
+              assign gift_image = section.settings.gift_image | default: gift.featured_image
+            -%}
+            <a class="mh-giftcard" href="{{ gift.url }}">
+              <span class="mh-giftcard__thumb">
+                {%- if gift_image != blank -%}
+                  {{ gift_image | image_url: width: 160, height: 160, crop: 'center' | image_tag: loading: 'lazy', widths: '80, 160', alt: '' }}
+                {%- endif -%}
+              </span>
+              <span class="mh-giftcard__main">
+                <span class="mh-giftcard__heading">{{ gift_heading }}</span>
+                <span class="mh-giftcard__text">{{ gift_text }}</span>
+              </span>
+              <span class="mh-giftcard__price">
+                {{- gift.price | money -}}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+              </span>
+            </a>
+          {%- endif -%}
+
+          <ul class="mh-buybox__trust">
+            {%- for i in (1..5) -%}
+              {%- liquid
+                assign key = 'sections.buybox.trust_' | append: i
+                assign setting_key = 'trust_' | append: i
+                assign item = section.settings[setting_key]
+                if item == blank
+                  if i == 1
+                    if settings.free_shipping_all
+                      assign item = 'sections.buybox.trust_1_all' | t
+                    elsif free_amount != blank
+                      assign item = key | t: amount: free_amount
+                    else
+                      assign item = ''
+                    endif
+                  else
+                    assign item = key | t
+                  endif
+                endif
+              -%}
+              {%- if item != blank -%}
+                <li>
+                  <svg class="mh-buybox__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    {%- case i -%}
+                      {%- when 1 -%}<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>
+                      {%- when 2 -%}<path d="M4 6h16v12H4z"/><path d="M4 10h16M8 14h3"/>
+                      {%- when 3 -%}<path d="M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>
+                      {%- when 4 -%}<path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/>
+                      {%- else -%}<path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z"/><path d="M9.5 10.5l1.8 1.8 3.4-3.6"/>
+                    {%- endcase -%}
+                  </svg>
+                  <span>{{ item }}</span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+
+          {%- if description != blank -%}
+            <div class="mh-buybox__description mh-rte">{{ description }}</div>
+          {%- endif -%}
+
+          <div class="mh-buybox__accordions">
+            {%- for i in (1..2) -%}
+              {%- liquid
+                assign t_key = 'sections.buybox.acc_' | append: i | append: '_title'
+                assign b_key = 'sections.buybox.acc_' | append: i | append: '_body_html'
+                if i == 1
+                  assign b_key = 'sections.details.item_2_body_html'
+                endif
+                assign t_setting = 'acc_' | append: i | append: '_title'
+                assign b_setting = 'acc_' | append: i | append: '_body'
+                assign acc_title = section.settings[t_setting] | default: t_key | t
+                if acc_title == t_key
+                  assign acc_title = t_key | t
+                endif
+                assign acc_body = section.settings[b_setting]
+                if acc_body == blank
+                  assign acc_body = b_key | t
+                endif
+              -%}
+              {%- if acc_title != blank and acc_body != blank -%}
+                <details class="mh-faq__item mh-buybox__acc">
+                  <summary class="mh-faq__q">
+                    <span>{{ acc_title }}</span>
+                    <span class="mh-faq__sign" aria-hidden="true"><span class="mh-faq__sign-plus">+</span><span class="mh-faq__sign-minus">−</span></span>
+                  </summary>
+                  <div class="mh-faq__a mh-rte">{{ acc_body }}</div>
+                </details>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product buy box",
+  "tag": "section",
+  "class": "mh-section-buybox",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product", "info": "On the product template the current product is used automatically when this is empty." },
+    { "type": "text", "id": "title", "label": "Title", "info": "Leave empty to use the product title." },
+    { "type": "text", "id": "subtitle", "label": "Subtitle" },
+    { "type": "header", "content": "Image gallery" },
+    {
+      "type": "checkbox",
+      "id": "enable_lightbox",
+      "label": "Open images full screen on click",
+      "default": true,
+      "info": "Shows a magnifier button on the photo. The full-screen view has arrows, swipe and a further zoom."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_hover_zoom",
+      "label": "Zoom in on mouse-over",
+      "default": true,
+      "info": "Desktop only. Phones and tablets use the full-screen view instead."
+    },
+    {
+      "type": "range",
+      "id": "hover_zoom_level",
+      "min": 1.5,
+      "max": 3,
+      "step": 0.5,
+      "default": 2,
+      "unit": "x",
+      "label": "Mouse-over zoom strength"
+    },
+    { "type": "header", "content": "Reviews" },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show the Loox star rating above the title",
+      "default": true,
+      "info": "Needs the Loox app embed switched on under Theme settings → App embeds. The row stays hidden until the product has its first review. Adding a review app block with “Add block → Apps” replaces it."
+    },
+    { "type": "text", "id": "rating_note", "label": "Small line next to the stars", "info": "Optional, e.g. “Echte Kundenbewertungen”. Only shown once the product has a review." },
+    {
+      "type": "text",
+      "id": "rating_target",
+      "label": "The stars link to",
+      "default": "#mh-reviews",
+      "info": "Anchor of the review section on this page. Leave empty to make the stars a plain, unclickable row."
+    },
+    { "type": "header", "content": "Benefit chips" },
+    { "type": "text", "id": "chip_1", "label": "Chip 1" },
+    { "type": "text", "id": "chip_2", "label": "Chip 2" },
+    { "type": "text", "id": "chip_3", "label": "Chip 3" },
+    { "type": "header", "content": "Set selector" },
+    { "type": "range", "id": "default_position", "min": 0, "max": 6, "step": 1, "default": 2, "label": "Preselected variant (position)", "info": "Which set is selected when the page opens. 0 = the first available variant. A ?variant= link always wins." },
+    { "type": "range", "id": "featured_position", "min": 0, "max": 6, "step": 1, "default": 2, "label": "“Beliebteste Wahl” on variant (position)", "info": "0 = none." },
+    { "type": "range", "id": "single_position", "min": 1, "max": 12, "step": 1, "default": 1, "label": "Single-bottle variant (position)", "info": "Savings are calculated against this many single bottles." },
+    { "type": "text", "id": "bullet_1", "label": "Bullet 1 (delivery)" },
+    { "type": "text", "id": "bullet_2", "label": "Bullet 2 (returns)" },
+    { "type": "text", "id": "buy_label", "label": "Button label", "info": "Leave empty for “In den Warenkorb”." },
+    { "type": "header", "content": "Base price (Grundpreis)" },
+    {
+      "type": "range",
+      "id": "base_price_bottles",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 0,
+      "label": "Bottles in this product",
+      "info": "0 = read from the variant name (“3 Flaschen”). Set it for products with a single variant, e.g. a 3-bottle gift set."
+    },
+    {
+      "type": "number",
+      "id": "base_price_extras",
+      "label": "Value of the non-spray items (€)",
+      "info": "For sets with extras like a basket or ornaments: this amount is taken off the price before the base price per 100 ml is worked out. 0 = none."
+    },
+    { "type": "checkbox", "id": "hide_base_price", "label": "Hide the base price", "default": false },
+    { "type": "header", "content": "Gift set link" },
+    {
+      "type": "product_list",
+      "id": "gift_product",
+      "limit": 1,
+      "label": "Gift product",
+      "info": "Shows a small card under the button that links to this product. Empty = no card. Hidden on the gift product's own page."
+    },
+    { "type": "text", "id": "gift_heading", "label": "Card headline", "info": "Empty = “Zum Verschenken?”" },
+    { "type": "text", "id": "gift_text", "label": "Card text", "info": "Empty = the product title." },
+    { "type": "image_picker", "id": "gift_image", "label": "Card image", "info": "Empty = the product's main photo." },
+    { "type": "header", "content": "Gift option at the button" },
+    {
+      "type": "checkbox",
+      "id": "enable_gift_option",
+      "label": "Show the gift checkbox",
+      "default": false,
+      "info": "Uses the gift product above. On the swap set it turns the order into the gift set; on every other set it adds the gift set on top. Shoppers can enter the recipient's name. Texts: Online Store → Themes → … → Edit default theme content, search “giftopt”."
+    },
+    {
+      "type": "range",
+      "id": "gift_swap_position",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "label": "Set that becomes the gift set (position)",
+      "info": "The set with the same bottles as the gift set, e.g. 3 = “3 Flaschen”. 0 = always add on top."
+    },
+    { "type": "header", "content": "Trust list" },
+    { "type": "text", "id": "trust_1", "label": "Line 1", "info": "Empty = “Versandkostenfrei ab …” from the theme settings." },
+    { "type": "text", "id": "trust_2", "label": "Line 2" },
+    { "type": "text", "id": "trust_3", "label": "Line 3" },
+    { "type": "text", "id": "trust_4", "label": "Line 4" },
+    { "type": "text", "id": "trust_5", "label": "Line 5" },
+    { "type": "header", "content": "Description and accordions" },
+    { "type": "checkbox", "id": "use_product_description", "label": "Use the product description from the admin", "default": false, "info": "Off: the built-in short description is used unless you write one below." },
+    { "type": "richtext", "id": "description", "label": "Short description" },
+    { "type": "text", "id": "acc_1_title", "label": "Accordion 1 title", "info": "Default: Anwendung, with the text from Produktdetails." },
+    { "type": "richtext", "id": "acc_1_body", "label": "Accordion 1 text" },
+    { "type": "text", "id": "acc_2_title", "label": "Accordion 2 title", "info": "Default: Versand & Rückgabe." },
+    { "type": "richtext", "id": "acc_2_body", "label": "Accordion 2 text" }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "max_blocks": 1,
+  "presets": [{ "name": "Product buy box" }]
+}
+{% endschema %}

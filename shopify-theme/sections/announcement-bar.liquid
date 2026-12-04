@@ -3,15 +3,78 @@
   assign fallback_2 = 'sections.announcement.item_2' | t
   assign fallback_3 = 'sections.announcement.item_3' | t
 
+  comment
+    The shipping promise owns the first (and on mobile the only) message. How it
+    is phrased comes from "Shipping message": with free shipping on every order
+    it also says the displayed price is the final one, so nobody waits for a
+    surprise at the checkout. "Off" hands the slot back to Message 1.
+  endcomment
+  assign free_threshold = settings.free_shipping_threshold | default: 0 | plus: 0
+  assign shipping_style = section.settings.free_shipping_style | default: 'auto'
+
+  if shipping_style == 'auto'
+    if settings.free_shipping_all
+      assign shipping_style = 'final'
+    elsif free_threshold > 0
+      assign shipping_style = 'threshold'
+    else
+      assign shipping_style = 'off'
+    endif
+  endif
+
+  comment
+    A threshold line without a threshold would read "Versandkostenfrei ab" and
+    then stop.
+  endcomment
+  if shipping_style == 'threshold' and free_threshold <= 0
+    assign shipping_style = 'off'
+  endif
+
+  assign shipping_line = ''
+  case shipping_style
+    when 'final'
+      assign shipping_line = 'sections.announcement.free_shipping_final' | t
+    when 'plain'
+      assign shipping_line = 'sections.announcement.free_shipping_all' | t
+    when 'threshold'
+      assign free_amount = free_threshold | times: 100 | money_without_trailing_zeros
+      assign shipping_line = 'sections.announcement.free_shipping' | t: amount: free_amount
+  endcase
+
   assign item_1 = section.settings.item_1 | default: fallback_1
+  if shipping_line != blank
+    assign item_1 = shipping_line
+  endif
   assign item_2 = section.settings.item_2 | default: fallback_2
   assign item_3 = section.settings.item_3 | default: fallback_3
+
+  comment
+    Seasonal promo: when set it takes the first slot (the only one phones
+    show) and the other messages move one place to the right.
+  endcomment
+  assign promo = section.settings.promo_text
+  if promo != blank
+    comment
+      Four messages do not fit one line on a laptop; the promo replaces the third.
+    endcomment
+    assign item_3 = ''
+  endif
 -%}
 
-{%- if item_1 != blank -%}
-  <div class="mh-announcement">
+{%- if item_1 != blank or promo != blank -%}
+  <div class="mh-announcement{% if promo != blank %} mh-announcement--promo{% endif %}">
     <div class="mh-announcement__list">
-      <span class="mh-announcement__item">{{ item_1 }}</span>
+      {%- if promo != blank -%}
+        {%- if section.settings.promo_link != blank -%}
+          <a class="mh-announcement__item mh-announcement__promo" href="{{ section.settings.promo_link }}">{{ promo }}<span aria-hidden="true"> →</span></a>
+        {%- else -%}
+          <span class="mh-announcement__item mh-announcement__promo">{{ promo }}</span>
+        {%- endif -%}
+        {%- if item_1 != blank -%}<span class="mh-announcement__sep">·</span>{%- endif -%}
+      {%- endif -%}
+      {%- if item_1 != blank -%}
+        <span class="mh-announcement__item{% if shipping_line != blank %} mh-announcement__item--strong{% endif %}">{{ item_1 }}</span>
+      {%- endif -%}
       {%- if item_2 != blank -%}
         <span class="mh-announcement__sep">·</span>
         <span class="mh-announcement__item">{{ item_2 }}</span>
@@ -34,7 +97,29 @@
       "type": "paragraph",
       "content": "Only the first message is shown on mobile, exactly as in the design."
     },
-    { "type": "text", "id": "item_1", "label": "Message 1", "info": "Leave empty to use the built-in translation." },
+    { "type": "header", "content": "Promo (seasonal)" },
+    {
+      "type": "text",
+      "id": "promo_text",
+      "label": "Promo message",
+      "info": "e.g. “🎄 Das Weihnachts-Set ist da”. Takes the first slot, also on phones. Empty = no promo."
+    },
+    { "type": "url", "id": "promo_link", "label": "Promo link" },
+    {
+      "type": "select",
+      "id": "free_shipping_style",
+      "label": "Shipping message",
+      "default": "auto",
+      "info": "Takes the first slot, the only one phones show. “Auto” follows the theme setting “Versandkostenfrei für jede Bestellung”.",
+      "options": [
+        { "value": "auto", "label": "Auto (from theme settings)" },
+        { "value": "final", "label": "Free shipping + final price" },
+        { "value": "plain", "label": "Free shipping only" },
+        { "value": "threshold", "label": "Free shipping from X €" },
+        { "value": "off", "label": "Off — use Message 1 below" }
+      ]
+    },
+    { "type": "text", "id": "item_1", "label": "Message 1", "info": "Only used when the shipping message is off. Leave empty to use the built-in translation." },
     { "type": "text", "id": "item_2", "label": "Message 2" },
     { "type": "text", "id": "item_3", "label": "Message 3" }
   ]
